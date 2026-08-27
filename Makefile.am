@@ -28,11 +28,17 @@ m4data_DATA = gsl.m4
 
 bin_PROGRAMS = gsl-randist gsl-histogram
 
+if GSL_BLAS_ILP64
+GSL_CBLAS_LINK = @GSL_BLAS_ILP64_LIBS@
+else
+GSL_CBLAS_LINK = cblas/libgslcblas.la
+endif
+
 gsl_randist_SOURCES = gsl-randist.c
-gsl_randist_LDADD = libgsl.la cblas/libgslcblas.la
+gsl_randist_LDADD = libgsl.la $(GSL_CBLAS_LINK)
 
 gsl_histogram_SOURCES = gsl-histogram.c
-gsl_histogram_LDADD = libgsl.la cblas/libgslcblas.la
+gsl_histogram_LDADD = libgsl.la $(GSL_CBLAS_LINK)
 
 check_SCRIPTS = test_gsl_histogram.sh pkgconfig.test
 TESTS = test_gsl_histogram.sh pkgconfig.test

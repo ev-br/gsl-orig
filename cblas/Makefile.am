@@ -1,7 +1,7 @@
 lib_LTLIBRARIES = libgslcblas.la
 libgslcblas_la_LDFLAGS = $(GSLCBLAS_LDFLAGS) -version-info $(GSL_LT_CBLAS_VERSION)
 
-pkginclude_HEADERS = gsl_cblas.h
+pkginclude_HEADERS = gsl_cblas.h gsl_cblas_ilp64.h scipy_blas_defines.h
 
 AM_CPPFLAGS = -I$(top_srcdir)
 

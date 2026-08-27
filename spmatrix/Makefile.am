@@ -6,6 +6,11 @@ pkginclude_HEADERS = gsl_spmatrix.h gsl_spmatrix_char.h gsl_spmatrix_double.h gs
 
 libgslspmatrix_la_SOURCES = compress.c copy.c file.c getset.c init.c minmax.c oper.c prop.c util.c swap.c
 
+if GSL_BLAS_ILP64
+GSL_CBLAS_LINK = @GSL_BLAS_ILP64_LIBS@
+else
+GSL_CBLAS_LINK = ../cblas/libgslcblas.la
+endif
 AM_CPPFLAGS = -I$(top_srcdir)
 
 noinst_HEADERS = compress_source.c copy_source.c file_source.c getset_source.c getset_complex_source.c init_source.c minmax_source.c oper_source.c oper_complex_source.c prop_source.c swap_source.c test_source.c test_complex_source.c
@@ -13,4 +18,4 @@ noinst_HEADERS = compress_source.c copy_source.c file_source.c getset_source.c g
 TESTS = $(check_PROGRAMS)
 
 test_SOURCES = test.c
-test_LDADD = libgslspmatrix.la ../bst/libgslbst.la ../test/libgsltest.la ../matrix/libgslmatrix.la ../vector/libgslvector.la ../blas/libgslblas.la ../cblas/libgslcblas.la ../block/libgslblock.la  ../sys/libgslsys.la ../err/libgslerr.la ../utils/libutils.la ../rng/libgslrng.la
+test_LDADD = libgslspmatrix.la ../bst/libgslbst.la ../test/libgsltest.la ../matrix/libgslmatrix.la ../vector/libgslvector.la ../blas/libgslblas.la $(GSL_CBLAS_LINK) ../block/libgslblock.la  ../sys/libgslsys.la ../err/libgslerr.la ../utils/libutils.la ../rng/libgslrng.la
