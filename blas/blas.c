@@ -34,12 +34,15 @@
  * ========================================================================
  */
 
-/* CBLAS defines vector sizes in terms of int. GSL defines sizes in
-   terms of size_t, so we need to convert these into integers.  There
-   is the possibility of overflow here. FIXME: Maybe this could be
-   caught */
+/* CBLAS takes sizes as CBLAS_INT: int under the bundled LP64 gslcblas,
+   int64_t under -DHAVE_BLAS_ILP64 (see cblas/gsl_cblas_ilp64.h). GSL
+   holds sizes as size_t, so INT() converts at this call boundary --
+   capped at INT_MAX under LP64, uncapped under ILP64. bspline/ls.c and
+   linalg/{cholesky,ldlt,lu}_band.c call cblas_* directly with their own
+   literal (int) casts, bypassing this macro, so they stay capped at
+   INT_MAX even under ILP64. */
 
-#define INT(X) ((int)(X))
+#define INT(X) ((CBLAS_INT)(X))
 
 int
 gsl_blas_sdsdot (float alpha, const gsl_vector_float * X,

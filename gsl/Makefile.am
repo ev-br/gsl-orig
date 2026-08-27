@@ -1,13 +1,13 @@
 
 header-links: remove-links
-	HEADERLIST="$(top_srcdir)/gsl*.h $(top_srcdir)/*/gsl*.h"; \
+	HEADERLIST="$(top_srcdir)/gsl*.h $(top_srcdir)/*/gsl*.h $(top_srcdir)/cblas/scipy_blas_defines.h"; \
 	for h in $$HEADERLIST; do \
 	  BASENAME=`basename $$h`; \
 	  test -r $$BASENAME || $(LN_S) $$h $$BASENAME; \
 	done
 
-remove-links: 
-	rm -f gsl*.h
+remove-links:
+	rm -f gsl*.h scipy_blas_defines.h
 
 
 all: all-am header-links

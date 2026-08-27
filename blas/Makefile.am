@@ -2,7 +2,11 @@ noinst_LTLIBRARIES = libgslblas.la
 
 pkginclude_HEADERS = gsl_blas.h gsl_blas_types.h
 
+if GSL_BLAS_ILP64
+AM_CPPFLAGS = -I$(top_srcdir) -DHAVE_BLAS_ILP64 -DBLAS_SYMBOL_SUFFIX=_64 @GSL_BLAS_ILP64_CFLAGS@
+else
 AM_CPPFLAGS = -I$(top_srcdir)
+endif
 
 libgslblas_la_SOURCES = blas.c 
 

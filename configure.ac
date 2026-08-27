@@ -185,6 +185,51 @@ AC_SUBST(GSLCBLAS_LDFLAGS)
 AC_SUBST(GSL_LDFLAGS)
 AC_SUBST(GSL_LIBADD)
 
+dnl --------------------------------------------------------------------
+dnl Optional external ILP64 CBLAS (e.g. scipy-openblas64, oneMKL ILP64),
+dnl in place of the bundled 32-bit-index gslcblas. The package is located
+dnl via pkg-config; see cblas/gsl_cblas_ilp64.h for the resulting ABI.
+dnl --------------------------------------------------------------------
+AC_ARG_WITH([blas-ilp64],
+  [AS_HELP_STRING([--with-blas-ilp64=PKG],
+     [build against an external ILP64 CBLAS found via "pkg-config PKG"
+      (e.g. mkl-dynamic-ilp64-seq, scipy-openblas64) instead of the
+      bundled gslcblas])],
+  [GSL_BLAS_ILP64_PKG="$withval"],
+  [GSL_BLAS_ILP64_PKG=""])
+
+if test "x$GSL_BLAS_ILP64_PKG" != "x" ; then
+  PKG_CHECK_MODULES([GSL_BLAS_ILP64], [$GSL_BLAS_ILP64_PKG])
+
+  dnl For a dynamically-linked provider (e.g. mkl-dynamic-ilp64-seq),
+  dnl -lmkl_... alone only records a library name, not a search path --
+  dnl the binary won't find it at runtime unless the same libdir also
+  dnl happens to be on the loader's default path or LD_LIBRARY_PATH. Bake
+  dnl the libdir in as an rpath instead, so binaries linked against this
+  dnl provider run without any runtime environment setup. This mirrors
+  dnl what libtool already does for the bundled libgslcblas.la.
+  dnl
+  dnl A static provider (e.g. mkl-static-ilp64-seq) needs no rpath -- it
+  dnl has nothing to resolve at runtime -- so skip it when --libs names
+  dnl .a archives directly rather than passing -l flags. This can't be
+  dnl decided by checking whether --libs mentions the --variable=libdir
+  dnl path: on this box those two disagree textually for the very same
+  dnl directory (double vs single slashes -- MKL's .pc file builds them
+  dnl through different variable-interpolation chains), so a substring
+  dnl match against libdir silently drops the rpath for the dynamic case.
+  case "$GSL_BLAS_ILP64_LIBS" in
+    *.a\ * | *.a)
+      ;;
+    *)
+      GSL_BLAS_ILP64_LIBDIR=`$PKG_CONFIG --variable=libdir "$GSL_BLAS_ILP64_PKG"`
+      if test "x$GSL_BLAS_ILP64_LIBDIR" != "x" ; then
+        GSL_BLAS_ILP64_LIBS="$GSL_BLAS_ILP64_LIBS -Wl,-rpath,$GSL_BLAS_ILP64_LIBDIR"
+      fi
+      ;;
+  esac
+fi
+AM_CONDITIONAL([GSL_BLAS_ILP64], [test "x$GSL_BLAS_ILP64_PKG" != "x"])
+
 dnl Checks for library functions.
 
 dnl AC_FUNC_ALLOCA
